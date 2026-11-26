@@ -1,0 +1,17 @@
+
+.venv/
+venv/
+.git/
+.gitignore
+__pycache__/
+**/__pycache__/
+*.pyc
+.pytest_cache/
+.env
+.env.*
+!.env.example
+storage/
+*.zip
+node_modules/
+**/node_modules/
+.vscode/

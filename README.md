@@ -1,134 +1,44 @@
+# BYTE CIN 🐾
+Assistente comunitário independente para CC, EC, SI e IA. MVP de backend, sem PHP ou Selenium.
 
+## Executar
+PowerShell: `Copy-Item .env.example .env` e `docker compose up --build`.
+Abra http://localhost:8000/docs. Use Authorization: Bearer change-this-local-token nas rotas administrativas (troque o token antes de publicar).
+Envie POST /demo/messages com {"text":"/menu","user_id":"demo"}; consulte /admin/jobs/{id}. Cadastre recursos em /admin/submissions e aprove em /admin/submissions/{id}/approved. O catálogo público retorna somente aprovados.
 
-<p align="center">
-  <img src="https://github.com/user-attachments/assets/1cf21c90-3beb-4e5c-b320-3a1ff8f4d8be" alt="WhatsApp Automation Bot" width="180">
-</p>
+## IA
+Modo demo não usa API. Para Groq configure AI_PROVIDER=groq, AI_API_KEY e AI_MODEL disponível na conta. Para Grok use xai. Gratuidade não garantida. A classificação não visita URLs; administrador verifica conteúdo e autorização antes de aprovar.
 
-<h1 align="center">
-  WhatsApp Web Automation Bot
-</h1>
+## Categorias
+Provas, materiais, programação, ligas, comunidades, pesquisa, projetos, sites, dúvidas, guia, mapa, professores, oportunidades, avisos. Cursos CC, EC, SI, IA. /enviar texto e /avaliar ID NOTA no chat. Seis usuários distintos e média inferior a 3 arquivam a recomendação, não o professor. /apoiar retorna SUPPORT_URL.
 
-<p align="center">
-  <img src="https://img.shields.io/badge/language-Python-blue?style=flat-square&logo=python&logoColor=white" alt="Python" />
-  <img src="https://img.shields.io/badge/backend-PHP%20%7C%20MySQL-purple?style=flat-square&logo=php&logoColor=white" alt="PHP MySQL" />
-  <img src="https://img.shields.io/badge/automation-Selenium-green?style=flat-square&logo=selenium&logoColor=white" alt="Selenium" />
-  <img src="https://img.shields.io/badge/license-MIT-green?style=flat-square" alt="MIT License" />
-</p>
+## Fila e deploy
+Fila persistente MySQL, um único worker, processamento por ID e até três tentativas. Escolhida para reduzir custo de Redis/Celery no MVP. Não execute múltiplos workers. Railway ou Render: crie MySQL persistente, serviço Docker API e serviço worker com comando python -m app.worker; compartilhe DATABASE_URL e variáveis. Execute migrações antes do worker. Não há garantia de plano gratuito. O webhook oficial aceita mensagens privadas recebidas, não integra grupos existentes nem inicia DMs. Configure Meta e HTTPS. Não há mecanismos de evasão. Entrega externa pode duplicar em falhas de rede. Antes de produção implemente rate limiting, autenticação individual, política de privacidade, retenção, moderação, auditoria e monitoramento. Rotas demo/admin são protegidas por token compartilhado; não exponha esse token a estudantes. Não há painel visual, RAG vetorial, fórum completo ou catálogo institucional verificado. Swagger é a interface administrativa inicial.
 
-> ⚠️ **Disclaimer:** This project does **NOT** use the official WhatsApp API. It automates WhatsApp Web through browser interaction and is intended for **educational, experimental, or internal business use only**. Use responsibly and at your own risk — WhatsApp may restrict or ban automated accounts.
+## Testes
+`python -m pytest` após instalar requirements.txt.
 
----
+## V2 — atendimento individual
+Cadastro por número, preferências de mídia, curso/período, estatísticas em `/community`, XP opcional, tom adaptativo, histórico recente, busca por curso e categoria (grade, cronograma e fluxograma incluídos), identidade independente e apoio Pix configurável. Use `/xp`, `/formal`, `/resenha`, `/neutro`, `/texto`, `/sem_audio`, `/comunidade`. O worker deve permanecer em uma única réplica. Dados acadêmicos precisam ser cadastrados e aprovados. O modo demo não usa IA. A API oficial privada depende de credenciais; grupos não implementados. Preferências de mídia são armazenadas, mas envio de mídias e QR Pix ainda não implementados; conquistas e painel visual também pendentes. A exclusão do perfil não elimina os registros de fila; é necessário procedimento administrativo de exclusão integral. Não exponha tokens ou dados pessoais em repositórios públicos.
 
-## 🎯 The Motivation Behind the Project
+## BYTE Random (v2.1)
 
-Customer service automation is one of the most demanded solutions in the modern market, yet access to official business communication APIs often comes with high monthly costs and strict bureaucratic approval barriers. For small businesses, independent developers, or students trying to prototype an interactive system, these restrictions make experimentation nearly impossible.
+Use `/random`, `/random hardware`, `/random ia`, `/random seguranca`, `/random games`, `/random bugs`, `/random humor`, `/random geral`, `/random ti` ou `/desafio`. Também aceita pedidos naturais como “me conta uma curiosidade”. O catálogo inicial fica em `app/random_content.py`, funciona sem IA e não exige migração. Não envia mensagens espontâneas nem concede XP por repetição. Mídias reais continuam pendentes.
 
-To bridge this gap and explore the boundaries of browser automation, I developed this unofficial WhatsApp Web bot. Built as a **learning-by-building experiment**, the project challenges the traditional limits of web scrapers by creating a fast, real-time bridge between a standard frontend web application and a traditional relational database infrastructure. It serves as a proof of concept showing how standard engineering tools can solve communication automation bottlenecks with zero budget.
+## v2.2 — provedores intercambiáveis
 
----
+Sem PHP, XAMPP ou Apache. Selenium é executado localmente no Windows com Chrome e sessão persistente. O backend e MySQL permanecem no Docker.
 
-## 🚀 Features
-
-* **Real-time DOM Monitoring:** Leverages Selenium selectors to continuously listen to incoming unread message badges without polling crashes.
-* **Persistent Session Management:** Implements local Chrome profile caching (`whatsapp_session`) to bypass redundant, repetitive QR code authentication scans.
-* **Decoupled Architecture:** Communication relies on an independent backend pipeline, separating automation routines from heavy database CRUD queries.
-* **Full Conversation History:** Automatically logs incoming client queries and corresponding machine responses with precise timestamps.
-
----
-
-## 🧰 Architecture & Components
-
-<table width="100%">
-  <tr>
-    <td width="120px" align="center" style="border: none;">
-      <img src="https://skillicons.dev/icons?i=python,selenium" />
-    </td>
-    <td style="border: none; padding-left: 15px;">
-      <strong>Automation Engine (Python & Selenium):</strong> Handles browser runtime execution, orchestrates DOM state changes, extracts message payloads, and pushes string variables to HTTP endpoints via the <code>requests</code> library.
-    </td>
-  </tr>
-  <tr>
-    <td width="120px" align="center" style="border: none;">
-      <img src="https://skillicons.dev/icons?i=php,mysql" />
-    </td>
-    <td style="border: none; padding-left: 15px;">
-      <strong>Backend & Storage (PHP & MySQL via XAMPP):</strong> Implements simple, fast business-logic processing via Apache streams, tracking user interaction states and executing analytical sorting queries.
-    </td>
-  </tr>
-</table>
-
----
-
-## 📦 How to Setup and Run
-
-### 1. Repository & Dependencies Setup
-Clone the repository and install the standard execution packages:
-```bash
-git clone [https://github.com/rafael-smoura/whatsapp-web-automation-bot.git](https://github.com/rafael-smoura/whatsapp-web-automation-bot.git)
-cd whatsapp-web-automation-bot
-pip install -r requirements.txt
+```powershell
+Copy-Item .env.example .env
+# Configure ADMIN_TOKEN com um segredo e WHATSAPP_PROVIDER=selenium
+ docker compose up -d --build
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-selenium.txt
+.\.venv\Scripts\python.exe gateway/selenium_client.py
 ```
+Escaneie o QR no Chrome. O adaptador usa os seletores do projeto original e só responde quando consegue extrair o telefone do identificador da mensagem. Não suporta grupos nem mídias nesta versão; processa a última mensagem de uma conversa não lida. Mudanças no WhatsApp Web podem quebrar os seletores.
 
-## 2. XAMPP Backend Configuration
-Ensure XAMPP is active with Apache and MySQL instances running. Deploy the backend entry file to your local server root:
-```
-C:\xampp\htdocs\bot\index.php
-```
-## 3. Database Schema Migration
-Run the following relational query stream inside your MySQL coordinator or phpMyAdmin environment to initialize core data tracking:
-```
-CREATE DATABASE bot;
-USE bot;
+Baileys: configure `WHATSAPP_PROVIDER=baileys` e execute `docker compose --profile baileys up -d --build`, depois `docker compose logs -f gateway`. Grupos: prefixo `BYTE`, resposta privada ao participante identificável. Meta: configure `WHATSAPP_PROVIDER=meta`, as variáveis WHATSAPP_TOKEN, WHATSAPP_PHONE_ID, WHATSAPP_VERIFY_TOKEN e WHATSAPP_APP_SECRET e o webhook HTTPS `/webhook`. Demo: `WHATSAPP_PROVIDER=demo`. Pare o gateway anterior antes de trocar. Preserve o volume MySQL. Identidades sem telefone verificável são ignoradas. Não use os dois gateways simultaneamente.
 
-CREATE TABLE usuario (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    telefone VARCHAR(20) NOT NULL,
-    status INT DEFAULT 1
-);
-
-CREATE TABLE historico (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    telefone VARCHAR(20),
-    msg_cliente TEXT,
-    msg_bot TEXT,
-    data DATETIME
-);
-```
-## 4. First Execution
-Launch the Python monitor controller:
-```
-python whatsapp_web_automation_bot.py
-```
-📲 Operational Note: Scan the WhatsApp Web QR code on the browser window that pops up. Keep the automated Chrome window open during runtime to preserve active session listeners.
-
-### 🔮 Future Roadmap
-
-The system is engineered as an adaptable base framework. Future releases will focus on reliability and feature-parity with commercial apps:
-
-- [ ] **Dynamic XPath Mutation Shield:** Implement fallback element-finding loops to mitigate breaking runtime errors caused by unexpected layout deployments on WhatsApp Web.
-- [ ] **Multi-Agent Router:** Expand the PHP handler to route user tickets based on keyword triggers, enabling multiple bot characters to respond.
-- [ ] **Media Attachment Support:** Integrate automation steps to detect, download, and reply using image attachments, audio files, and structural PDFs.
-
----
-
-## 🌎 Connect With Me
-
-<p align="left">
-  <a href="https://linktr.ee/rafael.smoura.dev">
-    <img alt="Linktree" src="https://custom-icon-badges.demolab.com/badge/-Linktree-green?style=for-the-badge&logo=linktree&logoColor=white"/>
-  </a>&nbsp;
-  <a href="https://github.com/rafael-smoura">
-    <img alt="GitHub" src="https://custom-icon-badges.demolab.com/badge/-GitHub-black?style=for-the-badge&logo=github&logoColor=white"/>
-  </a>
-</p>
-
----
-
-<p align="center">
-  <b>💡 Developed with purpose.</b><br>
-  Engineering software means building solutions that resolve technical roadblocks while positively impacting human experiences.
-</p>
-
-<p align="center">
-  <sub>Animated icon by <a href="https://www.flaticon.com/free-animated-icons/email" title="email animated icons">Flaticon</a></sub>
-
+Limitações: adaptadores não testados com WhatsApp real; Baileys não instalado/testado aqui; entrega não é exatamente uma vez; mensagens antigas podem ser repetidas. Mídias, conquistas completas, painel visual, QR Pix e grades oficiais preenchidas ainda pendentes. Integrações não oficiais podem violar termos e causar bloqueios. Não exponha a API administrativa sem HTTPS e autenticação forte.

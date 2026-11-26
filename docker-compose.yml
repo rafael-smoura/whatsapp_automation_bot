@@ -1,0 +1,52 @@
+
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: byte
+      MYSQL_USER: byte
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-byte_local}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root_local}
+    ports:
+      - "127.0.0.1:3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "--protocol=TCP"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  api:
+    build: .
+    env_file: .env
+    ports:
+      - "8000:8000"
+    depends_on:
+      mysql:
+        condition: service_healthy
+    restart: on-failure
+
+  worker:
+    build: .
+    env_file: .env
+    command: [python, -m, app.worker]
+    depends_on:
+      api:
+        condition: service_started
+    restart: on-failure
+
+  gateway:
+    profiles: [baileys]
+    build: ./gateway
+    env_file: .env
+    environment:
+      BYTE_API_URL: http://api:8000
+    volumes:
+      - whatsapp_session:/data/session
+    depends_on:
+      - api
+
+volumes:
+  whatsapp_session:
+  mysql_data:

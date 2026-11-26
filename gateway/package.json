@@ -1,0 +1,1 @@
+{"name":"byte-gateway","private":true,"type":"module","scripts":{"start":"node index.js"},"dependencies":{"@whiskeysockets/baileys":"^6.7.18","qrcode-terminal":"^0.12.0"}}
